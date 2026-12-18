@@ -1,0 +1,5 @@
+# Dedicated dependency image for local unit tests only; never deploy this image.
+FROM python:3.12-slim
+WORKDIR /work
+COPY requirements.txt /tmp/thermalai-requirements.txt
+RUN python -m pip install --no-cache-dir -r /tmp/thermalai-requirements.txt

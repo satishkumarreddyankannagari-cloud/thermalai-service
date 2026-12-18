@@ -1,0 +1,39 @@
+<p>Hello ${recipient_name},</p>
+
+<div style="padding:16px;background-color:#fff1f2;
+            border-left:4px solid #be123c;color:#9f1239;">
+  <strong>PRELIMINARY URGENT ALERT — CRITICAL FINDING</strong><br>
+  A critical finding requires your immediate attention.
+  This notification precedes the final inspection report.
+</div>
+
+<h2 style="font-size:17px;margin-top:24px;">Finding details</h2>
+<div style="padding:16px;background-color:#f8fafc;border:1px solid #e2e8f0;">
+  <strong>Site:</strong> ${site_name}<br>
+  <strong>Asset:</strong> ${asset}<br>
+  <strong>Ticket:</strong> ${ticket_number}<br>
+  <strong>Inspection:</strong> ${inspection_number}<br>
+  <strong>Finding:</strong> ${finding_title}<br>
+  <strong>Location:</strong> ${finding_location}<br>
+  <strong>Severity:</strong> CRITICAL
+</div>
+
+<h2 style="font-size:17px;">Measurements</h2>
+<p>${measurement_lines}</p>
+
+<h2 style="font-size:17px;">Risk</h2>
+<p>${hazard_description}</p>
+
+<h2 style="font-size:17px;">Recommended immediate action</h2>
+<p>${immediate_action}</p>
+<div style="padding:12px;background-color:#fffbeb;
+            border-left:4px solid #f59e0b;color:#92400e;">
+  <strong>Safety notice:</strong> ${safety_note}
+</div>
+
+<p>Reported by ${sent_by} on ${sent_at}.</p>
+<p><strong>Important:</strong> This preliminary finding is subject to
+revision in the final, approved report.</p>
+<p>Please sign in and open Reports to view the alert.</p>
+<p><a href="${application_url}"
+      style="color:#0369a1;font-weight:bold;">Open Thermal AI</a></p>

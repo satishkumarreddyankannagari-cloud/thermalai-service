@@ -1,0 +1,36 @@
+<p>Hello ${recipient_name},</p>
+
+<p>
+  The approved inspection reports for ticket
+  <strong>${ticket_number}</strong> are now available in Thermal AI.
+</p>
+
+<div style="padding:16px;background-color:#f0fdfa;
+            border-left:4px solid #0d9488;">
+  <strong>Ticket:</strong> ${ticket_number}<br>
+  <strong>Title:</strong> ${ticket_title}<br>
+  <strong>Site:</strong> ${site_name}<br>
+  <strong>Number of reports:</strong> ${report_count}
+</div>
+
+<p>
+  Please sign in, open <strong>Reports</strong>, and find ticket
+  <strong>${ticket_number}</strong> to review the findings and
+  recommended actions.
+</p>
+
+<p>Please acknowledge receipt after reviewing the reports.</p>
+
+<p style="margin:24px 0;">
+  <a href="${application_url}"
+     style="display:inline-block;padding:12px 20px;
+            background-color:#0f766e;color:#ffffff;
+            text-decoration:none;font-weight:bold;border-radius:4px;">
+    Open Thermal AI
+  </a>
+</p>
+
+<p style="font-size:13px;color:#64748b;">
+  Reports are available securely in the portal. No report files are
+  attached to this email.
+</p>

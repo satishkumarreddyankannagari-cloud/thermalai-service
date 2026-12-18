@@ -1,0 +1,70 @@
+
+trigger:
+  branches:
+    include:
+      - development
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - checkout: self
+
+  # Step 1: Connect to the Ubuntu server
+  - task: SSH@0
+    displayName: Deploy Thermal AI to Ubuntu server
+    inputs:
+      sshEndpoint: thermalai-server-ssh
+      runOptions: commands
+      commands: |
+        set -e
+        mkdir -p /opt/thermalai-service
+      readyTimeout: '20000'
+
+  # Step 2: Copy application files to the server
+  - task: CopyFilesOverSSH@0
+    displayName: Copy application files to server
+    inputs:
+      sshEndpoint: thermalai-server-ssh
+      sourceFolder: '$(Build.SourcesDirectory)'
+      contents: |
+        app/**
+        requirements.txt
+        Dockerfile
+        docker-compose.yml
+      targetFolder: '/opt/thermalai-service'
+      cleanTargetFolder: false
+      overwrite: true
+      readyTimeout: '20000'
+
+  # Step 3: Build and restart the application
+  - task: SSH@0
+    displayName: Build and restart Thermal AI
+    inputs:
+      sshEndpoint: thermalai-server-ssh
+      runOptions: commands
+      commands: |
+        set -e
+        cd /opt/thermalai-service
+        docker compose --progress plain -f /opt/thermalai-service/docker-compose.yml up -d --build > /tmp/thermalai-deploy.log 2>&1
+        cat /tmp/thermalai-deploy.log
+        docker ps --filter name=thermalai-service
+        docker inspect --format='Container status: {{.State.Status}}' thermalai-service
+      readyTimeout: '20000'
+
+  # Step 4: Fill the search index on first deploy; later deploys skip it
+  # because the search worker keeps a filled index up to date.
+  # A search failure must not mark the main deploy as failed.
+  # 2>&1 is required: the reindex logs INFO lines to stderr, and the SSH task
+  # reports any stderr line as an error (partially succeeded build).
+  - task: SSH@0
+    displayName: Seed search index (first deploy only)
+    continueOnError: true
+    inputs:
+      sshEndpoint: thermalai-server-ssh
+      runOptions: commands
+      commands: |
+        set -e
+        docker ps --filter name=thermalai-opensearch --filter name=thermalai-search-worker
+        docker exec thermalai-search-worker python -m app.modules.search.reindex --if-empty 2>&1
+      readyTimeout: '20000'

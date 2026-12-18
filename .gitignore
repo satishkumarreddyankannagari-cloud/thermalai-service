@@ -1,0 +1,33 @@
+.venv/
+.env
+logs/
+__pycache__/
+.idea/
+.ruff_cache/
+.vscode/
+# Local Antigravity validation scripts
+scratch/
+# Test / coverage artifacts
+.coverage
+coverage.xml
+htmlcov/
+test-results.xml
+.pytest_cache/
+*.zip
+.scannerwork/
+.coverage
+coverage.xml
+htmlcov/
+security-reports/
+
+# Local security automation outputs
+/coverage.json
+/coverage/
+.coverage.*
+/security-reports/
+/test-results/
+*.pyc
+*.pyo
+venv/
+.env.*
+!.env.example

@@ -1,0 +1,24 @@
+<p>Hello ${engineer_name},</p>
+
+<p>The Admin has reviewed the ${action_text} request for the ticket
+assigned to you and recorded the following decision.</p>
+
+<div style="padding:16px;background-color:#f8fafc;border:1px solid #e2e8f0;">
+  <strong>Ticket:</strong> ${ticket_number}<br>
+  <strong>Title:</strong> ${title}<br>
+  <strong>Final decision:</strong> ${decision_label}
+</div>
+
+<h2 style="font-size:17px;">Admin's remarks</h2>
+<p>${admin_reason}</p>
+
+<h2 style="font-size:17px;">Your reported visit situation</h2>
+<p>${engineer_situation}</p>
+
+<h2 style="font-size:17px;">Your explanation</h2>
+<p>${engineer_explanation}</p>
+
+<p>Please take note of this decision and proceed accordingly.
+If the request is withdrawn, the ticket continues under its existing status.</p>
+<p><a href="${application_url}"
+      style="color:#0369a1;font-weight:bold;">Open Thermal AI</a></p>

@@ -1,0 +1,20 @@
+# Merge with existing configuration if one exists.
+minimum_pre_commit_version: '4.3.0'
+default_install_hook_types: [pre-commit, pre-push]
+repos:
+  - repo: local
+    hooks:
+      - id: thermalai-secrets
+        name: ThermalAI staged secret scan
+        entry: python scripts/security_check.py --mode staged
+        language: system
+        stages: [pre-commit]
+        pass_filenames: false
+        always_run: true
+      - id: thermalai-security
+        name: ThermalAI pre-push security and coverage
+        entry: python scripts/security_check.py --mode full --require-clean
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

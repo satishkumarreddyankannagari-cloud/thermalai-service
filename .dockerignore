@@ -1,0 +1,27 @@
+.git
+.gitlab
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.coverage
+.env
+.env.*
+.vscode
+.idea
+README.md
+
+# Local security and test artifacts
+security-reports
+coverage.xml
+coverage.json
+coverage
+htmlcov
+test-results.xml
+test-results
+.scannerwork
+.coverage.*
+*.zip

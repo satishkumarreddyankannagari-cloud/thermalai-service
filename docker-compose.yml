@@ -1,0 +1,140 @@
+services:
+  # Thermal AI FastAPI backend
+  thermalai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: thermalai-service
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    environment:
+      CLAMAV_HOST: clamav
+      OPENSEARCH_URL: http://opensearch:9200
+      CLAMAV_PORT: "3310"
+      CLAMAV_TIMEOUT: "60"
+      CLAMAV_ENABLED: "true"
+      MALWARE_SCAN_ENABLED: "true"
+      MALWARE_SCAN_FAILURE_POLICY: "closed"
+      MALWARE_SCAN_CHUNK_SIZE_BYTES: "1048576"
+      MAX_UPLOAD_SIZE_MB: "25"
+      CLAMAV_QUARANTINE_ENABLED: "true"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    depends_on:
+      clamav:
+        condition: service_healthy
+    networks:
+      - thermalai-network
+
+  # Email notification worker
+  thermalai-email-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: thermalai-email-worker
+    command: ["python", "-m", "app.modules.email_notifications.worker"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      EMAIL_POLL_INTERVAL_SECONDS: "120"
+      EMAIL_BATCH_SIZE: "50"
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    stop_grace_period: 2m
+    networks:
+      - thermalai-network
+
+  # OpenSearch search engine.
+  # Profile "search" keeps it out of a plain `docker compose up` (the deploy
+  # pipeline), so it only starts when asked for, e.g.
+  # docker compose up -d opensearch
+  # Security plugin is OFF: local development only. Port bound to 127.0.0.1.
+  opensearch:
+    image: opensearchproject/opensearch:2.19.1
+    container_name: thermalai-opensearch
+    
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      bootstrap.memory_lock: "false"
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - thermalai-network
+
+  # copies queued changes (search_outbox) into OpenSearch.
+  thermalai-search-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: thermalai-search-worker
+    
+    command: ["python", "-m", "app.modules.search.worker"]
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - .env
+    environment:
+      OPENSEARCH_URL: http://opensearch:9200
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    networks:
+      - thermalai-network
+
+  # ClamAV antivirus scanner
+  clamav:
+    image: clamav/clamav:stable
+    container_name: thermalai-clamav
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "3310"
+    environment:
+      CLAMD_CONF_StreamMaxLength: "100M"
+      CLAMD_CONF_MaxScanSize: "100M"
+      CLAMD_CONF_MaxFileSize: "50M"
+    volumes:
+      - clamav_data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 5m
+    networks:
+      - thermalai-network
+
+networks:
+  thermalai-network:
+    driver: bridge
+
+volumes:
+  clamav_data:
+  opensearch_data:

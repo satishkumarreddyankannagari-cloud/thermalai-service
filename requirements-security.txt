@@ -1,0 +1,8 @@
+# Install together with requirements.txt in the Python 3.12 project venv.
+# pytest==9.0.3 and pytest-cov==6.1.0 are already in requirements.txt.
+# Direct tool pins are pilot candidates; validate dependency resolution before rollout.
+bandit==1.9.4
+pip-audit==2.9.0
+radon==6.0.1
+pre-commit==4.3.0
+diff-cover==10.6.0
